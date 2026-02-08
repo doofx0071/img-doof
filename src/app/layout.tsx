@@ -1,27 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import { ConvexClientProvider } from "@/components/providers";
-import { Navbar } from "@/components/navbar";
 import { Toaster } from "@/components/ui/sonner";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const font = Plus_Jakarta_Sans({
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: "--font-sans",
 });
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "ImageToURL - Image to URL Converter",
+  title: "UpFlare - Lightning Fast Image Hosting",
   description:
-    "Transform your images into permanent, shareable URLs instantly. Free, fast, and reliable image hosting.",
+    "Transform your images into permanent, shareable URLs instantly. Free, fast, and reliable image hosting powered by UpFlare.",
 };
 
 export default function RootLayout({
@@ -32,12 +26,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className="antialiased"
       >
         <ConvexAuthNextjsServerProvider>
           <ConvexClientProvider>
-            <Navbar />
-            <main>{children}</main>
+            {children}
             <Toaster />
           </ConvexClientProvider>
         </ConvexAuthNextjsServerProvider>

@@ -3,11 +3,12 @@ import {
   createRouteMatcher,
   nextjsMiddlewareRedirect,
 } from "@convex-dev/auth/nextjs/server";
+import type { NextRequest, NextFetchEvent } from "next/server";
 
 const isProtectedRoute = createRouteMatcher(["/dashboard(.*)"]);
 const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
 
-export default convexAuthNextjsMiddleware(async (request, { convexAuth }) => {
+const proxyMiddleware = convexAuthNextjsMiddleware(async (request, { convexAuth }) => {
   const isAuthenticated = await convexAuth.isAuthenticated();
 
   if (isProtectedRoute(request) && !isAuthenticated) {
@@ -18,6 +19,10 @@ export default convexAuthNextjsMiddleware(async (request, { convexAuth }) => {
     return nextjsMiddlewareRedirect(request, "/login");
   }
 });
+
+export function proxy(request: NextRequest, event: NextFetchEvent) {
+  return proxyMiddleware(request, event);
+}
 
 export const config = {
   matcher: ["/((?!.*\\..*|_next).*)", "/", "/(api|trpc)(.*)"],

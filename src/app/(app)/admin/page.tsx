@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 
 import { useState, useEffect, useCallback } from "react";
 import { useConvexAuth, useQuery, useMutation } from "convex/react";
-import { api } from "../../../convex/_generated/api";
+import { api } from "@/../convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +43,7 @@ import {
   Copy,
   Check,
   AlertTriangle,
+  Shield,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -86,82 +87,98 @@ export default function AdminPage() {
 
   if (!user || user.role !== "admin") {
     return (
-      <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center">
-        <p className="text-muted-foreground">Loading...</p>
+      <div className="flex-1 flex items-center justify-center p-8">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          <p className="text-muted-foreground text-sm">Loading...</p>
+        </div>
       </div>
     );
   }
 
   const chartData =
     dailyStats?.map((d) => ({
-      date: d.date.slice(5), // MM-DD
+      date: d.date.slice(5),
       uploads: d.uploads,
-      size: Math.round(d.totalSize / (1024 * 1024)), // MB
+      size: Math.round(d.totalSize / (1024 * 1024)),
     })) ?? [];
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
-      <h1 className="text-2xl font-bold mb-6">Admin Panel</h1>
+    <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+          <Shield className="h-6 w-6 text-primary" />
+          Admin Panel
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          Manage images, users, and system settings.
+        </p>
+      </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <ImageIcon className="h-4 w-4" /> Total Uploads
+              <ImageIcon className="h-4 w-4 text-primary" /> Total Uploads
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{stats?.totalUploads ?? 0}</p>
+            <p className="text-3xl font-bold">{stats?.totalUploads ?? 0}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <HardDrive className="h-4 w-4" /> Storage Used
+              <HardDrive className="h-4 w-4 text-primary" /> Storage Used
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">
+            <p className="text-3xl font-bold">
               {formatBytes(stats?.totalSize ?? 0)}
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Eye className="h-4 w-4" /> Total Views
+              <Eye className="h-4 w-4 text-primary" /> Total Views
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{stats?.totalViews ?? 0}</p>
+            <p className="text-3xl font-bold">{stats?.totalViews ?? 0}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Users className="h-4 w-4" /> Users
+              <Users className="h-4 w-4 text-primary" /> Users
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{allUsers?.length ?? 0}</p>
+            <p className="text-3xl font-bold">{allUsers?.length ?? 0}</p>
           </CardContent>
         </Card>
       </div>
 
-      <Tabs defaultValue="analytics" className="space-y-4">
-        <TabsList>
+      <Tabs defaultValue="analytics" className="space-y-6">
+        <TabsList className="bg-muted/50">
           <TabsTrigger value="analytics">
-            <BarChart3 className="h-4 w-4 mr-1" /> Analytics
+            <BarChart3 className="h-4 w-4 mr-1.5" /> Analytics
           </TabsTrigger>
           <TabsTrigger value="images">
-            <ImageIcon className="h-4 w-4 mr-1" /> Images
+            <ImageIcon className="h-4 w-4 mr-1.5" /> Images
           </TabsTrigger>
           <TabsTrigger value="users">
-            <Users className="h-4 w-4 mr-1" /> Users
+            <Users className="h-4 w-4 mr-1.5" /> Users
           </TabsTrigger>
           <TabsTrigger value="settings">
-            <Settings className="h-4 w-4 mr-1" /> Settings
+            <Settings className="h-4 w-4 mr-1.5" /> Settings
           </TabsTrigger>
         </TabsList>
 
@@ -179,13 +196,14 @@ export default function AdminPage() {
                     <XAxis dataKey="date" className="text-xs" />
                     <YAxis className="text-xs" />
                     <Tooltip />
-                    <Bar dataKey="uploads" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="uploads" fill="oklch(0.637 0.194 52)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-center text-muted-foreground py-8">
-                  No data yet
-                </p>
+                <div className="text-center py-12 text-muted-foreground">
+                  <BarChart3 className="h-10 w-10 mx-auto mb-3 opacity-50" />
+                  <p>No data yet</p>
+                </div>
               )}
             </CardContent>
           </Card>
@@ -195,7 +213,7 @@ export default function AdminPage() {
         <TabsContent value="images">
           <Card>
             <CardHeader>
-              <CardTitle>
+              <CardTitle className="flex items-center gap-2">
                 All Images
                 {stats?.flaggedCount ? (
                   <Badge variant="destructive" className="ml-2">
@@ -220,9 +238,14 @@ export default function AdminPage() {
                   {allImages?.map((image) => (
                     <TableRow key={image._id}>
                       <TableCell className="font-medium">
-                        <span className="truncate max-w-[200px] block">
-                          {image.filename}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <div className="h-8 w-8 rounded bg-primary/10 flex items-center justify-center shrink-0">
+                            <ImageIcon className="h-4 w-4 text-primary" />
+                          </div>
+                          <span className="truncate max-w-[200px]">
+                            {image.filename}
+                          </span>
+                        </div>
                       </TableCell>
                       <TableCell>{formatBytes(image.size)}</TableCell>
                       <TableCell>{image.views}</TableCell>
@@ -298,8 +321,8 @@ export default function AdminPage() {
                 <TableBody>
                   {allUsers?.map((u) => (
                     <TableRow key={u._id}>
-                      <TableCell className="font-medium">{u.email || "—"}</TableCell>
-                      <TableCell>{u.name || "—"}</TableCell>
+                      <TableCell className="font-medium">{u.email || "\u2014"}</TableCell>
+                      <TableCell>{u.name || "\u2014"}</TableCell>
                       <TableCell>
                         <Badge
                           variant={u.role === "admin" ? "default" : "outline"}
@@ -314,7 +337,7 @@ export default function AdminPage() {
                           <Badge variant="outline">Active</Badge>
                         )}
                       </TableCell>
-                      <TableCell>{u.createdAt ? formatDate(u.createdAt) : "—"}</TableCell>
+                      <TableCell>{u.createdAt ? formatDate(u.createdAt) : "\u2014"}</TableCell>
                       <TableCell className="text-right">
                         {u.role !== "admin" && (
                           <Button
@@ -357,7 +380,7 @@ export default function AdminPage() {
   );
 }
 
-/* ─── Settings Tab Component ─── */
+/* --- Settings Tab Component --- */
 
 interface ManagedDomain {
   bucketId?: string;
@@ -516,7 +539,7 @@ function SettingsTab() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Globe className="h-5 w-5" /> Active Public URL
+            <Globe className="h-5 w-5 text-primary" /> Active Public URL
           </CardTitle>
           <CardDescription>
             This URL is used to serve uploaded images to users.
@@ -610,7 +633,7 @@ function SettingsTab() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Globe className="h-5 w-5" /> Custom Domains
+            <Globe className="h-5 w-5 text-primary" /> Custom Domains
           </CardTitle>
           <CardDescription>
             Connect your own domain for production use. The domain must be added
